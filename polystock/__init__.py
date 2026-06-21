@@ -15,12 +15,18 @@ def _database_uri() -> str:
 
 
 def create_app() -> Flask:
+    database_uri = _database_uri()
     app = Flask(__name__, instance_relative_config=True)
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-polystock-change-me"),
-        SQLALCHEMY_DATABASE_URI=_database_uri(),
+        SQLALCHEMY_DATABASE_URI=database_uri,
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
+    if database_uri.startswith("postgresql+psycopg://"):
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+            "connect_args": {"prepare_threshold": None},
+            "pool_pre_ping": True,
+        }
 
     db.init_app(app)
     login_manager.init_app(app)
