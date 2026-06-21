@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Dispatch Recorded - PolyStock{% endblock %}
+{% block content %}
+<section class="worker-container">
+  <div class="success-hero"><span>OK</span><h1>Dispatch Recorded</h1><p>The dispatch has been recorded successfully.</p></div>
+  <div class="panel">
+    <h2>Dispatch Summary</h2>
+    <table class="summary-table">
+      <tr><th>Material</th><td>{{ item.name }}<br><small>{{ tx.item_code }}</small></td></tr>
+      <tr><th>Quantity</th><td class="success-text">{{ format_mt(tx.quantity_kg|abs) }} / {{ format_bags(tx.quantity_kg|abs) }}</td></tr>
+      <tr><th>Vehicle / Customer</th><td>{{ tx.vehicle_customer or 'Not entered' }}</td></tr>
+      <tr><th>Timestamp</th><td>{{ tx.created_at.strftime('%d %b %Y, %I:%M %p') }}</td></tr>
+    </table>
+  </div>
+  <div class="two-actions">
+    <a class="primary button" href="{{ url_for('main.dispatch') }}">New Dispatch</a>
+    <a class="ghost button" href="{{ url_for('main.dispatch_today') }}">View Today's Dispatches</a>
+  </div>
+</section>
+{% endblock %}

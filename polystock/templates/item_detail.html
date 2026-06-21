@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ item.code }} - PolyStock{% endblock %}
+{% block content %}
+<section class="admin-container">
+  <div class="page-heading"><h1>{{ item.base_code }} - {{ item.name.replace(' Excess','') }}</h1><a href="{{ url_for('main.dashboard') }}">Back to Dashboard</a></div>
+  <div class="metric-grid">
+    <div class="metric green"><span>Current Normal Stock</span><strong>{{ format_mt(normal_balance.quantity_kg) }}</strong><small>Average {{ format_cost(normal_balance.avg_cost_per_kg) }}</small></div>
+    <div class="metric orange"><span>Current Excess Stock</span><strong>{{ format_mt(excess_balance.quantity_kg if excess_balance else 0) }}</strong><small>Average {{ format_cost(excess_balance.avg_cost_per_kg if excess_balance else None) }}</small></div>
+    <div class="metric blue"><span>Total Physical Stock</span><strong>{{ format_mt(normal_balance.quantity_kg + (excess_balance.quantity_kg if excess_balance else 0)) }}</strong><small>Normal + excess</small></div>
+    <div class="metric purple"><span>Estimated Total Value</span><strong>{{ format_money(normal_balance.value + (excess_balance.value if excess_balance else 0)) }}</strong><small>At average cost</small></div>
+  </div>
+  <div class="split-grid">
+    <div class="panel">
+      <h2>Movement History</h2>
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Type</th><th>Qty</th><th>Cost</th><th>Reference</th></tr></thead>
+        <tbody>
+          {% for tx in movements %}
+            <tr><td>{{ tx.transaction_date.strftime('%d-%b') }}</td><td><span class="pill">{{ tx.transaction_type.replace('_',' ')|title }}</span></td><td>{{ format_mt(tx.quantity_kg) }}</td><td>{{ format_cost(tx.cost_per_kg) }}</td><td>{{ tx.lot_code or tx.vehicle_customer or '-' }}</td></tr>
+          {% else %}
+            <tr><td colspan="5">No movement yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Item Details</h2>
+      <table class="summary-table">
+        <tr><th>Item Code</th><td>{{ item.code }}</td></tr>
+        <tr><th>Item Name</th><td>{{ item.name }}</td></tr>
+        <tr><th>Category</th><td>{{ item.material_family }}</td></tr>
+        <tr><th>Grade</th><td>{{ item.grade }}</td></tr>
+        <tr><th>Bag Weight</th><td>{{ item.bag_weight_kg|int }} kg</td></tr>
+        <tr><th>Last Updated</th><td>{{ item.updated_at.strftime('%d %b %Y') }}</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

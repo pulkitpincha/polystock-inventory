@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Review Dispatch - PolyStock{% endblock %}
+{% block content %}
+<section class="worker-container">
+  <h1>Review Dispatch</h1>
+  <p class="muted">Please review before submitting.</p>
+  <form method="post" class="review-stack">
+    <input type="hidden" name="action" value="confirm">
+    <input type="hidden" name="material_code" value="{{ selected_item.code }}">
+    <input type="hidden" name="stock_type" value="{{ stock_type }}">
+    <input type="hidden" name="quantity" value="{{ quantity }}">
+    <input type="hidden" name="unit" value="{{ unit }}">
+    <input type="hidden" name="vehicle_customer" value="{{ vehicle_customer }}">
+    <div class="review-card with-pellet"><span class="pellet {{ selected_item.grade|lower }}"></span><div><small>Material</small><strong>{{ selected_item.name }}</strong><em>{{ requested_item.code }}</em></div></div>
+    <div class="review-card"><small>Stock Type</small><strong>{{ stock_type|title }} Stock</strong></div>
+    <div class="review-card"><small>Quantity</small><strong>{{ format_mt(requested_kg) }} / {{ format_bags(requested_kg) }}</strong></div>
+    <div class="review-card"><small>Vehicle / Customer</small><strong>{{ vehicle_customer or 'Not entered' }}</strong></div>
+    <div class="review-card"><small>Current Stock</small><strong class="brand-text">{{ format_mt(available_kg) }}</strong></div>
+    <div class="review-card"><small>Stock After Dispatch</small><strong class="success-text">{{ format_mt(stock_after_kg) }}</strong></div>
+    <div class="info-strip">This will create a dispatch transaction and update stock immediately.</div>
+    <div class="two-actions">
+      <a class="ghost button" href="{{ url_for('main.dispatch') }}">Back</a>
+      <button class="primary" type="submit">Confirm Dispatch</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

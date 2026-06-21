@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PolyStock{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="{% if current_user.is_authenticated and current_user.role == 'worker' %}worker-shell{% else %}admin-shell{% endif %}">
+  {% if current_user.is_authenticated and current_user.role != 'worker' %}
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark">PS</span>
+        <span>Poly<strong>Stock</strong></span>
+      </a>
+      <nav class="nav">
+        <a class="{{ 'active' if request.endpoint == 'main.dashboard' else '' }}" href="{{ url_for('main.dashboard') }}"><span>DB</span>Dashboard</a>
+        <a class="{{ 'active' if request.endpoint == 'main.dispatch' else '' }}" href="{{ url_for('main.dispatch', admin=1) }}"><span>TR</span>Dispatch</a>
+        <a class="{{ 'active' if request.endpoint == 'main.import_new' else '' }}" href="{{ url_for('main.import_new') }}"><span>IN</span>Imports</a>
+        <a class="{{ 'active' if request.endpoint == 'main.repacking_new' else '' }}" href="{{ url_for('main.repacking_new') }}"><span>RP</span>Repacking</a>
+        <a class="{{ 'active' if request.endpoint == 'main.transactions' else '' }}" href="{{ url_for('main.transactions') }}"><span>TX</span>Transactions</a>
+        <a class="{{ 'active' if request.endpoint == 'main.reports' else '' }}" href="{{ url_for('main.reports') }}"><span>RT</span>Reports</a>
+        <a class="{{ 'active' if request.endpoint == 'main.items' else '' }}" href="{{ url_for('main.items') }}"><span>IT</span>Items</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="warehouse">WH-01<br><strong>Main Warehouse</strong></div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <button class="ghost full" type="submit">Sign Out</button>
+        </form>
+      </div>
+    </aside>
+  {% endif %}
+
+  <main class="page">
+    {% if current_user.is_authenticated %}
+      <header class="topbar">
+        <a class="mobile-brand" href="{{ url_for('auth.index') }}"><span class="brand-mark">PS</span>Poly<strong>Stock</strong></a>
+        <div class="topbar-chip">WH-01</div>
+        <div class="topbar-chip">{{ today().strftime('%d %b %Y') }}</div>
+        {% if current_user.role == 'worker' %}
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <button class="ghost small" type="submit">Sign Out</button>
+          </form>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Reports - PolyStock{% endblock %}
+{% block content %}
+<section class="admin-container">
+  <div class="page-heading"><h1>Reports</h1></div>
+  <div class="panel report-picker">
+    {% for key, label in [('closing','Closing Stock Report'),('dispatch','Dispatch Report'),('imports','Import / Purchase Report'),('excess','Excess Stock Report'),('valuation','Stock Valuation Report')] %}
+      <a class="{{ 'selected' if report == key else '' }}" href="{{ url_for('main.reports', report=key) }}">{{ label }}</a>
+    {% endfor %}
+    <a class="primary button" href="{{ url_for('main.export_closing_stock') }}">Export Excel</a>
+  </div>
+  <div class="split-grid">
+    <div class="panel">
+      <h2>{{ report|title }} Report</h2>
+      {% if report in ['closing','excess','valuation'] %}
+        <table class="data-table">
+          <thead><tr><th>Item Code</th><th>Normal MT</th><th>Excess MT</th><th>Avg Cost</th><th>Stock Value</th></tr></thead>
+          <tbody>
+            {% for row in rows %}
+              {% if report != 'excess' or row.excess_kg > 0 %}
+                <tr><td>{{ row.base_code }}</td><td>{{ format_mt(row.normal_kg) }}</td><td>{{ format_mt(row.excess_kg) }}</td><td>{{ format_cost(row.normal_avg_cost or row.excess_avg_cost) }}</td><td>{{ format_money(row.value) }}</td></tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      {% elif report == 'dispatch' %}
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Bags</th><th>Vehicle / Customer</th></tr></thead>
+          <tbody>{% for tx in dispatches %}<tr><td>{{ tx.transaction_date }}</td><td>{{ tx.item_code }}</td><td>{{ format_mt(tx.quantity_kg|abs) }}</td><td>{{ format_bags(tx.quantity_kg|abs) }}</td><td>{{ tx.vehicle_customer or '-' }}</td></tr>{% endfor %}</tbody>
+        </table>
+      {% else %}
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Lot</th><th>Item</th><th>Quantity</th><th>Cost</th></tr></thead>
+          <tbody>{% for tx in imports %}<tr><td>{{ tx.transaction_date }}</td><td>{{ tx.lot_code }}</td><td>{{ tx.item_code }}</td><td>{{ format_mt(tx.quantity_kg) }}</td><td>{{ format_cost(tx.cost_per_kg) }}</td></tr>{% endfor %}</tbody>
+        </table>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <h2>Summary</h2>
+      <div class="metric orange flat"><span>Total Excess</span><strong>{{ format_mt(totals.excess_kg) }}</strong></div>
+      <div class="metric purple flat"><span>Operational Value</span><strong>{{ format_money(totals.value) }}</strong></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

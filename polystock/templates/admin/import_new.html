@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}New Import - PolyStock{% endblock %}
+{% block content %}
+<section class="admin-container">
+  <div class="page-heading"><h1>New Import / Purchase</h1></div>
+  <form method="post" class="two-column-form" data-import-form>
+    <div class="panel form-grid">
+      <h2>Import Details</h2>
+      <label>Date
+        <input type="date" name="import_date" value="{{ today().isoformat() }}" required>
+      </label>
+      <label>Supplier / Source
+        <input name="supplier" placeholder="ABC Exports" required>
+      </label>
+      <label class="wide">Material
+        <select name="material_code">
+          {% for item in source_items %}
+            {% if item.stock_type == 'source' %}
+              <option value="{{ item.code }}">{{ item.name }} - {{ item.code }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </label>
+      <label>Import Quantity
+        <input type="number" min="0" step="0.01" name="quantity" value="26.00" required data-import-qty>
+      </label>
+      <label>Unit
+        <select name="unit" data-import-unit><option>MT</option><option>Bags</option></select>
+      </label>
+      <label class="wide">Landed Cost / kg (Rs)
+        <input type="number" min="0" step="0.01" name="cost_per_kg" value="100" required data-import-cost>
+      </label>
+      <label class="wide">Container / Lot Reference
+        <input name="lot_code" placeholder="LOT-2026-06-001" required>
+      </label>
+      <label class="wide">Notes
+        <textarea name="notes" maxlength="300" placeholder="Additional notes"></textarea>
+      </label>
+      <div class="two-actions wide">
+        <button class="primary" name="next" value="save" type="submit">Save Import</button>
+        <button class="success" name="next" value="repack" type="submit">Save & Repack</button>
+      </div>
+    </div>
+    <aside class="panel preview-panel">
+      <h2>Import Preview</h2>
+      <div class="preview-line green"><span>Quantity</span><strong data-preview-mt>26.00 MT</strong></div>
+      <div class="preview-line purple"><span>Bags</span><strong data-preview-bags>1,040 bags</strong></div>
+      <div class="preview-line orange"><span>Landed Cost</span><strong data-preview-cost>Rs 100/kg</strong></div>
+      <div class="preview-line blue"><span>Estimated Value</span><strong data-preview-value>Rs 26.00L</strong></div>
+      <div class="info-strip">Estimated value is calculated as quantity x landed cost/kg.</div>
+    </aside>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Repacking - PolyStock{% endblock %}
+{% block content %}
+<section class="admin-container">
+  <div class="page-heading"><h1>Repacking Entry</h1></div>
+  {% if not lots %}
+    <div class="panel empty-state">No lots exist yet. Add an import first.</div>
+  {% else %}
+  <form method="post" class="repack-form" data-repack-form>
+    <div class="panel form-grid">
+      <label class="wide">Source Lot
+        <select name="lot" onchange="window.location='{{ url_for('main.repacking_new') }}?lot=' + encodeURIComponent(this.value)">
+          {% for lot in lots %}
+            <option value="{{ lot.lot_code }}" {% if selected_lot and lot.lot_code == selected_lot.lot_code %}selected{% endif %}>{{ lot.lot_code }} - {{ lot.source_material_code }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Date
+        <input type="date" name="transaction_date" value="{{ today().isoformat() }}">
+      </label>
+      <label>Input Quantity
+        <input type="number" step="0.01" min="0" name="input_qty" value="{{ '%.2f'|format((selected_lot.quantity_kg if selected_lot else 0) / 1000) }}" data-repack-input>
+      </label>
+      <label>Unit
+        <select name="input_unit"><option>MT</option></select>
+      </label>
+    </div>
+
+    <div class="split-grid">
+      <div class="panel">
+        <h2>Output - Normal Stock</h2>
+        <div class="line-inputs">
+          {% for item in output_items %}
+            <label><span>{{ item.code }}</span><input type="number" min="0" step="0.01" name="qty_{{ item.code }}" value="0.00" data-normal-output></label>
+          {% endfor %}
+        </div>
+        <div class="total-strip green">Total Normal Output <strong data-normal-total>0.00 MT</strong></div>
+      </div>
+      <div class="panel">
+        <h2>Output - Excess Stock</h2>
+        <div class="line-inputs">
+          {% for item in excess_items %}
+            <label><span>{{ item.code }}</span><input type="number" min="0" step="0.01" name="qty_{{ item.code }}" value="0.00" data-excess-output></label>
+          {% endfor %}
+        </div>
+        <div class="total-strip orange">Total Excess Output <strong data-excess-total>0.00 MT</strong></div>
+      </div>
+    </div>
+
+    <div class="split-grid three">
+      <div class="panel">
+        <h2>Damage / Hold</h2>
+        <input type="number" step="0.01" min="0" name="damage_qty" value="0.00">
+      </div>
+      <div class="panel metric purple">
+        <span>Cost Information</span>
+        <strong>{{ format_cost(selected_lot.landed_cost_per_kg if selected_lot else 0) }}</strong>
+        <small>Applied to all outputs</small>
+      </div>
+      <div class="panel">
+        <h2>Yield Summary</h2>
+        <div class="yield-lines">
+          <div>Normal <strong data-yield-normal>0%</strong></div>
+          <div>Excess <strong data-yield-excess>0 MT</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <label class="panel full-label">Notes
+      <textarea name="notes" placeholder="Repacking notes"></textarea>
+    </label>
+    <button class="primary full" type="submit">Save Repacking</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

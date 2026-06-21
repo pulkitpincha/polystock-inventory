@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - PolyStock{% endblock %}
+{% block content %}
+<section class="admin-container">
+  <div class="page-heading"><h1>Inventory Dashboard</h1></div>
+  <div class="metric-grid">
+    <div class="metric blue"><span>Total Physical Stock</span><strong>{{ format_mt(totals.physical_kg) }}</strong><small>All active stock</small></div>
+    <div class="metric green"><span>Normal Stock</span><strong>{{ format_mt(totals.normal_kg) }}</strong><small>Saleable normal stock</small></div>
+    <div class="metric orange"><span>Excess Stock</span><strong>{{ format_mt(totals.excess_kg) }}</strong><small>Separately tracked</small></div>
+    <div class="metric purple"><span>Estimated Stock Value</span><strong>{{ format_money(totals.value) }}</strong><small>At average cost</small></div>
+  </div>
+  <div class="action-row">
+    <a class="primary button" href="{{ url_for('main.import_new') }}">Add Import</a>
+    <a class="success button" href="{{ url_for('main.repacking_new') }}">Repacking</a>
+    <a class="cyan button" href="{{ url_for('main.dispatch', admin=1) }}">Dispatch</a>
+    <a class="ghost button" href="{{ url_for('main.transactions') }}">Edit Transactions</a>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Inventory by Item</h2><input class="table-search" placeholder="Search items..." data-table-search="#inventory-table"></div>
+    <table class="data-table" id="inventory-table">
+      <thead><tr><th>Item Code</th><th>Normal</th><th>Excess</th><th>Avg Cost</th><th>Stock Value</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><a href="{{ url_for('main.item_detail', item_code=row.base_code) }}">{{ row.base_code }}</a><br><small>{{ row.name }}</small></td>
+            <td>{{ format_mt(row.normal_kg) }}</td>
+            <td>{{ format_mt(row.excess_kg) }}</td>
+            <td>{{ format_cost(row.normal_avg_cost) }}</td>
+            <td>{{ format_money(row.value) }}</td>
+            <td><a href="{{ url_for('main.item_detail', item_code=row.base_code) }}">View</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="split-grid">
+    <div class="panel">
+      <h2>Inventory by Item</h2>
+      <div class="bar-chart">
+        {% for row in rows[:8] %}
+          {% set max_kg = totals.physical_kg if totals.physical_kg else 1 %}
+          <div class="bar-row"><span>{{ row.base_code }}</span><div><i style="width: {{ (row.normal_kg / max_kg * 100)|round(1) }}%"></i><b style="width: {{ (row.excess_kg / max_kg * 100)|round(1) }}%"></b></div></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Recent Dispatches</h2><a href="{{ url_for('main.dispatch_today') }}">View all</a></div>
+      <table class="data-table compact-table">
+        <thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Customer</th></tr></thead>
+        <tbody>
+          {% for tx in recent %}
+            <tr><td>{{ tx.transaction_date.strftime('%d %b') }}</td><td>{{ tx.item_code }}</td><td>{{ format_mt(tx.quantity_kg|abs) }}</td><td>{{ tx.vehicle_customer or '-' }}</td></tr>
+          {% else %}
+            <tr><td colspan="4">No dispatches yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

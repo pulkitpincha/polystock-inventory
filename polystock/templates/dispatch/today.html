@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Today's Dispatches - PolyStock{% endblock %}
+{% block content %}
+<section class="worker-container">
+  <h1>Today's Dispatches</h1>
+  <div class="panel">
+    <table class="data-table mobile-table">
+      <thead><tr><th>Item</th><th>Quantity</th><th>Vehicle / Customer</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr><td>{{ row.item_code }}</td><td>{{ format_mt(row.quantity_kg|abs) }}</td><td>{{ row.vehicle_customer or '-' }}</td></tr>
+        {% else %}
+          <tr><td colspan="3">No dispatches recorded today.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <a class="primary button full" href="{{ url_for('main.dispatch') }}">New Dispatch</a>
+</section>
+{% endblock %}

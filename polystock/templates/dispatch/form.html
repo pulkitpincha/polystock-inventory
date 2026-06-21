@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dispatch Entry - PolyStock{% endblock %}
+{% block content %}
+<section class="worker-container">
+  <h1>Dispatch Entry</h1>
+  <form method="post" class="dispatch-form" data-dispatch-form>
+    <input type="hidden" name="action" value="review">
+    <section class="step">
+      <h2>1. Select Material</h2>
+      <div class="material-grid">
+        {% for item in materials %}
+          {% set balance = balances.get(item.code) %}
+          <label class="material-card {{ 'selected' if selected_code == item.code else '' }}">
+            <input type="radio" name="material_code" value="{{ item.code }}" {% if selected_code == item.code %}checked{% endif %} required>
+            <span class="pellet {{ item.grade|lower }}"></span>
+            <span><strong>{{ item.name.replace('PP Repro ', 'PP ') }}</strong><small>{{ item.code }}</small><small>{{ format_mt(balance.quantity_kg if balance else 0) }}</small></span>
+          </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="step">
+      <h2>2. Stock Type</h2>
+      <div class="segmented">
+        <label class="{{ 'selected' if stock_type == 'normal' else '' }}"><input type="radio" name="stock_type" value="normal" {% if stock_type == 'normal' %}checked{% endif %}>Normal Stock</label>
+        <label class="{{ 'selected' if stock_type == 'excess' else '' }}"><input type="radio" name="stock_type" value="excess" {% if stock_type == 'excess' %}checked{% endif %}>Excess Stock</label>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2>3. Quantity</h2>
+      <div class="quantity-row">
+        <input type="number" step="0.01" min="0" name="quantity" value="{{ quantity }}" placeholder="0.00" required data-qty>
+        <div class="segmented compact">
+          <label class="{{ 'selected' if unit == 'MT' else '' }}"><input type="radio" name="unit" value="MT" {% if unit == 'MT' %}checked{% endif %}>MT</label>
+          <label class="{{ 'selected' if unit == 'Bags' else '' }}"><input type="radio" name="unit" value="Bags" {% if unit == 'Bags' %}checked{% endif %}>Bags</label>
+        </div>
+      </div>
+      <div class="conversion" data-conversion>1.00 MT = 40 bags</div>
+    </section>
+
+    <section class="step">
+      <h2>4. Vehicle / Customer <span>(Optional)</span></h2>
+      <input name="vehicle_customer" value="{{ vehicle_customer }}" placeholder="TN-01-1234 / ABC Plastics">
+    </section>
+
+    <div class="stock-strip">
+      <div><span>Current Stock</span><strong>{{ format_mt(available_kg) }}</strong></div>
+      <div><span>Stock After Dispatch</span><strong class="{{ 'danger-text' if stock_after_kg < 0 else 'success-text' }}">{{ format_mt(stock_after_kg) }}</strong></div>
+    </div>
+
+    <button class="primary sticky-action" type="submit">Submit Dispatch</button>
+  </form>
+</section>
+{% endblock %}
